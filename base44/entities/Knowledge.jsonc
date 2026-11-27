@@ -1,0 +1,14 @@
+{
+  "name": "Knowledge",
+  "type": "object",
+  "properties": {
+    "key": { "type": "string", "title": "المفتاح" },
+    "topic": { "type": "string", "title": "الموضوع" },
+    "content": { "type": "string", "title": "المحتوى" },
+    "source": { "type": "string", "title": "المصدر" },
+    "confidence": { "type": "number", "title": "مستوى الثقة" },
+    "learnings": { "type": "number", "title": "عدد التعلمات" }
+  },
+  "required": ["topic", "content"],
+  "rls": { "create": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "update": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "delete": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] } }
+}

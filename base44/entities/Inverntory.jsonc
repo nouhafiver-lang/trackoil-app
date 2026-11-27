@@ -1,0 +1,32 @@
+{
+  "name": "Inventory",
+  "type": "object",
+  "properties": {
+    "item_name": { "type": "string", "title": "اسم العنصر" },
+    "storage_type": { "type": "string", "enum": ["huile", "olives"], "title": "نوع التخزين", "default": "huile" },
+    "batch_code": { "type": "string", "title": "رمز الدفعة" },
+    "quantity_liters": { "type": "number", "title": "الكمية (لتر)" },
+    "quantity_kg": { "type": "number", "title": "الكمية (كغ)" },
+    "location": { "type": "string", "title": "الموقع" },
+    "tank": { "type": "string", "title": "الخزان/الحاوية" },
+    "capacity_liters": { "type": "number", "title": "السعة" },
+    "min_threshold": { "type": "number", "title": "الحد الأدنى", "default": 100 },
+    "expiry_date": { "type": "string", "format": "date", "title": "تاريخ الانتهاء" },
+    "storage_mode": { "type": "string", "title": "نمط التخزين" },
+    "temperature": { "type": "number", "title": "الحرارة" },
+    "temp_min": { "type": "number", "title": "الحرارة الدنيا" },
+    "temp_max": { "type": "number", "title": "الحرارة القصوى" },
+    "storage_duration_days": { "type": "number", "title": "مدة التخزين (أيام)" },
+    "storage_conditions": { "type": "string", "title": "ظروف التخزين" },
+    "ventilation": { "type": "string", "title": "التهوية" },
+    "light_protection": { "type": "boolean", "title": "حماية من الضوء" },
+    "oxygen_protection": { "type": "boolean", "title": "حماية من الأكسجين" },
+    "olive_state": { "type": "string", "title": "حالة الزيتون" },
+    "entry_date": { "type": "string", "format": "date", "title": "تاريخ الدخول" },
+    "exit_date": { "type": "string", "format": "date", "title": "تاريخ الخروج" },
+    "product_state": { "type": "string", "title": "حالة المنتج" },
+    "status": { "type": "string", "title": "الحالة" }
+  },
+  "required": ["item_name"],
+  "rls": { "create": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "update": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "delete": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] } }
+}

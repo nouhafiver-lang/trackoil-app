@@ -1,0 +1,25 @@
+{
+  "name": "LabAnalysis",
+  "type": "object",
+  "properties": {
+    "batch_id": { "type": "string", "title": "دفعة الإنتاج" },
+    "batch_code": { "type": "string", "title": "رمز الدفعة" },
+    "acidity": { "type": "number", "title": "الحموضة (%)" },
+    "peroxide": { "type": "number", "title": "مؤشر البيروكسيد" },
+    "k232": { "type": "number", "title": "K232" },
+    "k270": { "type": "number", "title": "K270" },
+    "delta_k": { "type": "number", "title": "ΔK" },
+    "polyphenols": { "type": "number", "title": "البوليفينولات" },
+    "moisture": { "type": "number", "title": "الرطوبة (%)" },
+    "organoleptic_score": { "type": "number", "title": "النتيجة الحسية" },
+    "sensory_defect": { "type": "string", "enum": ["none", "light", "heavy"], "title": "العيوب الحسية" },
+    "contaminants_flag": { "type": "boolean", "title": "وجود ملوثات" },
+    "lab_name": { "type": "string", "title": "المختبر" },
+    "analysis_date": { "type": "string", "format": "date", "title": "تاريخ التحليل" },
+    "documents": { "type": "array", "items": { "type": "object", "additionalProperties": true }, "title": "الوثائق" },
+    "classification": { "type": "string", "title": "التصنيف" },
+    "conformity_status": { "type": "string", "title": "حالة المطابقة" }
+  },
+  "required": ["batch_id"],
+  "rls": { "create": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "update": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }, "delete": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] } }
+}

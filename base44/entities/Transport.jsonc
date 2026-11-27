@@ -1,0 +1,268 @@
+{
+  "name": "Transport",
+  "type": "object",
+  "properties": {
+    "direction": {
+      "type": "string",
+      "enum": [
+        "amont",
+        "aval"
+      ],
+      "title": "\u0627\u0644\u0627\u062a\u062c\u0627\u0647",
+      "default": "amont"
+    },
+    "truck_plate": {
+      "type": "string",
+      "title": "\u0631\u0642\u0645 \u0627\u0644\u0634\u0627\u062d\u0646\u0629"
+    },
+    "transporter_name": {
+      "type": "string",
+      "title": "\u0627\u0644\u0646\u0627\u0642\u0644"
+    },
+    "driver_name": {
+      "type": "string",
+      "title": "\u0627\u0644\u0633\u0627\u0626\u0642"
+    },
+    "origin": {
+      "type": "string",
+      "title": "\u0646\u0642\u0637\u0629 \u0627\u0644\u0627\u0646\u0637\u0644\u0627\u0642"
+    },
+    "destination": {
+      "type": "string",
+      "title": "\u0627\u0644\u0648\u062c\u0647\u0629"
+    },
+    "departure_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "\u062a\u0627\u0631\u064a\u062e \u0648\u0648\u0642\u062a \u0627\u0644\u0627\u0646\u0637\u0644\u0627\u0642"
+    },
+    "arrival_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "\u062a\u0627\u0631\u064a\u062e \u0648\u0648\u0642\u062a \u0627\u0644\u0648\u0635\u0648\u0644"
+    },
+    "collection_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "\u0648\u0642\u062a \u0627\u0644\u062c\u0645\u0639"
+    },
+    "quantity": {
+      "type": "number",
+      "title": "\u0627\u0644\u0643\u0645\u064a\u0629"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "kg",
+        "t",
+        "l",
+        "caisse",
+        "sachet",
+        "palette"
+      ],
+      "title": "\u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633",
+      "default": "kg"
+    },
+    "unit_weight_kg": {
+      "type": "number",
+      "title": "\u0648\u0632\u0646 \u0627\u0644\u0648\u062d\u062f\u0629 \u0627\u0644\u0648\u0627\u062d\u062f\u0629 (\u0643\u063a)"
+    },
+    "goods_type": {
+      "type": "string",
+      "enum": [
+        "olives",
+        "huile",
+        "autres"
+      ],
+      "title": "\u0646\u0648\u0639 \u0627\u0644\u0628\u0636\u0627\u0639\u0629",
+      "default": "olives"
+    },
+    "transport_mode": {
+      "type": "string",
+      "enum": [
+        "vrac",
+        "caisse",
+        "sachet"
+      ],
+      "title": "\u0646\u0645\u0637 \u0627\u0644\u0646\u0642\u0644",
+      "default": "vrac"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planifie",
+        "en_route",
+        "livre",
+        "annule"
+      ],
+      "title": "\u062d\u0627\u0644\u0629 \u0627\u0644\u0646\u0642\u0644",
+      "default": "planifie"
+    },
+    "batch_id": {
+      "type": "string",
+      "title": "\u062f\u0641\u0639\u0629 \u0627\u0644\u0625\u0646\u062a\u0627\u062c"
+    },
+    "batch_code": {
+      "type": "string",
+      "title": "\u0631\u0642\u0645 \u0627\u0644\u062f\u0641\u0639\u0629"
+    },
+    "producer_name": {
+      "type": "string",
+      "title": "\u0627\u0644\u0645\u0646\u062a\u062c"
+    },
+    "parcel_number": {
+      "type": "string",
+      "title": "\u0631\u0642\u0645 \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0623\u0631\u0636\u064a\u0629"
+    },
+    "campaign": {
+      "type": "string",
+      "title": "\u0627\u0644\u0645\u0648\u0633\u0645 \u0627\u0644\u0641\u0644\u0627\u062d\u064a"
+    },
+    "crates_count": {
+      "type": "number",
+      "title": "\u0639\u062f\u062f \u0627\u0644\u0635\u0646\u0627\u062f\u064a\u0642"
+    },
+    "gross_weight": {
+      "type": "number",
+      "title": "\u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a (\u0643\u063a)"
+    },
+    "tare_weight": {
+      "type": "number",
+      "title": "\u0648\u0632\u0646 \u0627\u0644\u0641\u0627\u0631\u063a (\u0643\u063a)"
+    },
+    "net_weight": {
+      "type": "number",
+      "title": "\u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u0635\u0627\u0641\u064a (\u0643\u063a)"
+    },
+    "olive_maturity_green": {
+      "type": "number",
+      "title": "\u0646\u0633\u0628\u0629 \u0627\u0644\u062b\u0645\u0627\u0631 \u0627\u0644\u062e\u0636\u0631\u0627\u0621 (%)"
+    },
+    "olive_maturity_red": {
+      "type": "number",
+      "title": "\u0646\u0633\u0628\u0629 \u0627\u0644\u062b\u0645\u0627\u0631 \u0627\u0644\u0645\u062a\u063a\u064a\u0631\u0629 \u0627\u0644\u0644\u0648\u0646 (%)"
+    },
+    "olive_maturity_black": {
+      "type": "number",
+      "title": "\u0646\u0633\u0628\u0629 \u0627\u0644\u062b\u0645\u0627\u0631 \u0627\u0644\u0633\u0648\u062f\u0627\u0621 (%)"
+    },
+    "transport_conditions": {
+      "type": "string",
+      "title": "\u0638\u0631\u0648\u0641 \u0627\u0644\u0646\u0642\u0644"
+    },
+    "reception_confirmed": {
+      "type": "boolean",
+      "title": "\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645",
+      "default": false
+    },
+    "reception_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "\u0648\u0642\u062a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645"
+    },
+    "mill_origin": {
+      "type": "string",
+      "title": "\u0645\u0639\u0635\u0631\u0629 \u0627\u0644\u0645\u0646\u0634\u0623"
+    },
+    "storage_tank": {
+      "type": "string",
+      "title": "\u062e\u0632\u0627\u0646 \u0627\u0644\u062a\u062e\u0632\u064a\u0646"
+    },
+    "shipped_quantity": {
+      "type": "number",
+      "title": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0634\u062d\u0648\u0646\u0629"
+    },
+    "delivered_quantity": {
+      "type": "number",
+      "title": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0633\u0644\u0651\u0645\u0629"
+    },
+    "remaining_quantity": {
+      "type": "number",
+      "title": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u062a\u0628\u0642\u064a\u0629"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "\u0627\u0644\u0648\u062b\u0627\u0626\u0642"
+    },
+    "delivery_confirmed": {
+      "type": "boolean",
+      "title": "\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645",
+      "default": false
+    },
+    "gps_lat": {
+      "type": "number",
+      "title": "\u062e\u0637 \u0627\u0644\u0639\u0631\u0636"
+    },
+    "gps_lng": {
+      "type": "number",
+      "title": "\u062e\u0637 \u0627\u0644\u0637\u0648\u0644"
+    },
+    "notes": {
+      "type": "string",
+      "title": "\u0645\u0644\u0627\u062d\u0638\u0627\u062a"
+    },
+    "client_op_id": {
+      "type": "string",
+      "title": "\u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0639\u0645\u0644\u064a\u0629 \u0627\u0644\u0645\u062d\u0644\u064a\u0629"
+    }
+  },
+  "required": [
+    "direction",
+    "transporter_name",
+    "origin",
+    "destination"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "ErpLog",
+  "type": "object",
+  "properties": {
+    "connection_id": {
+      "type": "string",
+      "title": "\u0627\u0644\u0627\u062a\u0635\u0627\u0644"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "import",
+        "export",
+        "test",
+        "push"
+      ],
+      "title": "\u0627\u0644\u0627\u062a\u062c\u0627\u0647"
+    },
+    "entity_name": {
+      "type": "string",
+      "title": "\u0627\u0644\u0643\u064a\u0627\u0646"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "error",
+        "skipped"
+      ],
+      "title": "\u0627\u0644\u062d\u0627\u0644\u0629"
+    },
+    "message": {
+      "type": "string",
+      "title": "\u0627\u0644\u0631\u0633\u0627\u0644\u0629"
+    },
+    "records_count": {
+      "type": "number",
+      "title": "\u0639\u062f\u062f \u0627\u0644\u0633\u062c\u0644\u0627\u062a"
+    },
+    "attempts": {
+      "type": "number",
+      "title": "\u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0627\u062a"
+    }
+  },
+  "required": [
+    "direction",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

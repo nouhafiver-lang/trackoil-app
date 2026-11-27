@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Upload, X, FileText, Loader2, ExternalLink } from "lucide-react";
 
 // رفع وثائق متعددة (PDF / صور) في التخزين الخاص — الوصول عبر رابط موقّع مؤقت.
@@ -14,7 +14,7 @@ export default function DocumentsUploader({ documents = [], onChange }) {
     try {
       const uris = [];
       for (const file of files) {
-        const res = await base44.integrations.Core.UploadPrivateFile({ file });
+        const res = await appClient.integrations.Core.UploadPrivateFile({ file });
         if (res?.file_uri) uris.push(res.file_uri);
       }
       onChange([...(documents || []), ...uris]);
@@ -30,7 +30,7 @@ export default function DocumentsUploader({ documents = [], onChange }) {
   async function openDoc(uri) {
     setOpening(uri);
     try {
-      const res = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: uri, expires_in: 300 });
+      const res = await appClient.integrations.Core.CreateFileSignedUrl({ file_uri: uri, expires_in: 300 });
       window.open(res.signed_url, "_blank");
     } catch (err) {
       alert("تعذر فتح الوثيقة. حاول مرة أخرى.");

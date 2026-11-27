@@ -1,11 +1,11 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { secrets } from 'base44:runtime';
+import { createClientFromRequest } from 'npm:@trackoil/sdk@0.0.0';
+import { secrets } from 'app:runtime';
 
 // Connecteur GPS SHAB — statut/synchronisation des positions.
 export default async function (req: Request): Promise<Response> {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    const appClient = createClientFromRequest(req);
+    const user = await appClient.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
@@ -38,7 +38,7 @@ export default async function (req: Request): Promise<Response> {
         const positions = Array.isArray(payload) ? payload : (payload.positions || []);
         let imported = 0;
         for (const p of positions) {
-          await base44.entities.GpsPosition.create({
+          await appClient.entities.GpsPosition.create({
             transport_id: transportId,
             vehicle_plate: vehiclePlate || p.vehicle_plate || '',
             lat: Number(p.lat) || 0,

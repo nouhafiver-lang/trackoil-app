@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Box, Plus, X, Pencil, Trash2, History } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState, Badge } from "@/components/ui/shared";
 import Crate3D from "@/components/Crate3d";
@@ -73,7 +73,7 @@ export default function Crates() {
     const saved = editId ? await offlineUpdate("Crate", editId, payload) : await offlineCreate("Crate", payload);
     if (navigator.onLine) {
       try {
-        await base44.entities.CrateMovement.create({
+        await appClient.entities.CrateMovement.create({
           crate_id: saved?.id || editId || "", crate_code: payload.crate_code,
           action: editId ? "fill" : "create", fill_percentage: payload.fill_percentage,
           weight_kg: payload.weight_kg, note: "", at: new Date().toISOString(),
@@ -92,7 +92,7 @@ export default function Crates() {
   async function openDetail(c) {
     setDetail(c);
     try {
-      const res = await base44.entities.CrateMovement.filter({ crate_id: c.id }, { sort: "-at", limit: 50 });
+      const res = await appClient.entities.CrateMovement.filter({ crate_id: c.id }, { sort: "-at", limit: 50 });
       setMovements(Array.isArray(res) ? res : (res?.items || []));
     } catch (_) { setMovements([]); }
   }

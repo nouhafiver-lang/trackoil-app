@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Sparkles, Mic, Loader2 } from "lucide-react";
 
 // مساعد ذكي: يحوّل النص أو الصوت إلى بيانات منظمة ويملأ حقول النموذج أوتوماتيكياً.
@@ -30,7 +30,7 @@ export default function SmartFill({ entityName, fields, onFill }) {
         return line;
       }).join("\n");
       const prompt = `أنت مساعد ذكي في منصة TrackOil لتتبع زيت الزيتون. استخرج بيانات "${entityName}" من النص المُدخل (دارجة مغربية أو عربية أو فرنسية) واملأ الحقول بدقة. إذا لم تجد قيمة، اتركها null. أرجع JSON فقط مطابقاً للمخطط، بمفاتيح بالإنجليزية كما هي.\n\nالحقول:\n${fieldList}\n\nالنص: "${query}"`;
-      const res = await base44.integrations.Core.InvokeLLM({ prompt, response_json_schema: buildSchema() });
+      const res = await appClient.integrations.Core.InvokeLLM({ prompt, response_json_schema: buildSchema() });
       const data = {};
       Object.keys(res || {}).forEach(k => {
         const f = fields.find(x => x.key === k);

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { QrCode, Search, Droplet, Users, Calendar, Gauge, ShieldCheck, Award, Package, FileText } from "lucide-react";
 import { Card, LoadingState, Badge } from "@/components/ui/shared";
 import { Image } from "@/components/ui/image";
@@ -33,7 +33,7 @@ export default function Scan() {
     setSearched(true);
     setBatch(null);
     try {
-      const allBatches = await base44.entities.Batch.list();
+      const allBatches = await appClient.entities.Batch.list();
       const found = allBatches?.find(b => b.batch_code === query);
       if (!found) {
         setNotFound(true);
@@ -41,14 +41,14 @@ export default function Scan() {
       }
       setBatch(found);
 
-      const allAnalysis = await base44.entities.LabAnalysis.list();
+      const allAnalysis = await appClient.entities.LabAnalysis.list();
       setAnalysis(allAnalysis?.find(a => a.batch_id === found.id) || null);
 
-      const allProcessing = await base44.entities.Processing.list();
+      const allProcessing = await appClient.entities.Processing.list();
       setProcessing(allProcessing?.find(p => p.batch_id === found.id) || null);
 
       const harvestIds = found.harvest_ids || [];
-      const allHarvests = await base44.entities.Harvest.list();
+      const allHarvests = await appClient.entities.Harvest.list();
       setHarvests(allHarvests?.filter(h => harvestIds.includes(h.id)) || []);
     } catch (err) {
       console.error(err);

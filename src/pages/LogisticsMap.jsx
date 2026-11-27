@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Map as MapIcon, X, Navigation, Truck, Trash2 } from "lucide-react";
@@ -26,8 +26,8 @@ export default function LogisticsMap() {
   async function load() {
     try {
       const [ships, tracks] = await Promise.all([
-        base44.entities.Shipment.list(),
-        base44.entities.Tracking.list(),
+        appClient.entities.Shipment.list(),
+        appClient.entities.Tracking.list(),
       ]);
       setShipments(ships || []);
       setTracking(tracks || []);
@@ -39,7 +39,7 @@ export default function LogisticsMap() {
     e.preventDefault();
     try {
       const ship = shipments.find(s => s.id === form.shipment_id);
-      await base44.entities.Tracking.create({
+      await appClient.entities.Tracking.create({
         shipment_id: form.shipment_id,
         ship_code: ship?.ship_code || "",
         lat: Number(form.lat),
@@ -56,7 +56,7 @@ export default function LogisticsMap() {
 
   async function removePoint(trackId) {
     if (!confirm(isRTL ? "تأكيد حذف نقطة التتبع؟" : "Confirmer la suppression du point GPS ?")) return;
-    try { await base44.entities.Tracking.delete(trackId); load(); } catch (e) {}
+    try { await appClient.entities.Tracking.delete(trackId); load(); } catch (e) {}
   }
 
   // latest position per shipment

@@ -1,9 +1,9 @@
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 
 // Journal des actions — conserve qui a fait quoi et quand.
 export async function logAudit({ action, entity, record_id, user, meta }) {
   try {
-    await base44.entities.AuditLog.create({
+    await appClient.entities.AuditLog.create({
       action,
       entity: entity || "",
       record_id: record_id || "",

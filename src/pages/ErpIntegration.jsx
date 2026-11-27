@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Link } from "react-router-dom";
 import { Plug, Plus, X, Pencil, PlayCircle, Download, Upload, AlertTriangle, CheckCircle2, FileJson } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState, Badge } from "@/components/ui/shared";
@@ -24,8 +24,8 @@ export default function ErpIntegration() {
   async function load() {
     try {
       const [c, l] = await Promise.all([
-        base44.entities.ErpConnection.list("-created_date").catch(() => []),
-        base44.entities.ErpLog.list("-created_date").catch(() => []),
+        appClient.entities.ErpConnection.list("-created_date").catch(() => []),
+        appClient.entities.ErpLog.list("-created_date").catch(() => []),
       ]);
       setConnections(c || []);
       setLogs((l || []).slice(0, 30));
@@ -36,7 +36,7 @@ export default function ErpIntegration() {
 
   async function checkStatus(connectionId) {
     try {
-      const res = await base44.functions.invoke("erpSync", { action: "status", connection_id: connectionId });
+      const res = await appClient.functions.invoke("erpSync", { action: "status", connection_id: connectionId });
       setStatus(res.data);
     } catch (e) {
       setStatus({ configured: false, missing: [e?.response?.data?.error || e?.message || "تعذر الاتصال بالخدمة"] });
@@ -57,8 +57,8 @@ export default function ErpIntegration() {
 
   async function save(e) {
     e.preventDefault();
-    if (editId) await base44.entities.ErpConnection.update(editId, form);
-    else await base44.entities.ErpConnection.create(form);
+    if (editId) await appClient.entities.ErpConnection.update(editId, form);
+    else await appClient.entities.ErpConnection.create(form);
     setShowForm(false); setForm(EMPTY); setEditId(null); load();
   }
 
@@ -68,7 +68,7 @@ export default function ErpIntegration() {
     try {
       const payload = { action, connection_id: connectionId };
       if (action === "export") {
-        const res = await base44.functions.invoke("erpSync", payload);
+        const res = await appClient.functions.invoke("erpSync", payload);
         const blob = new Blob([JSON.stringify(res.data?.data || {}, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -76,10 +76,10 @@ export default function ErpIntegration() {
         URL.revokeObjectURL(url);
         setMessage("تم تصدير البيانات بصيغة JSON.");
       } else if (action === "push") {
-        const res = await base44.functions.invoke("erpSync", { ...payload, payload: { exported_at: new Date().toISOString() } });
+        const res = await appClient.functions.invoke("erpSync", { ...payload, payload: { exported_at: new Date().toISOString() } });
         setMessage(res.data?.configured ? (res.data?.ok ? "تم الإرسال إلى ERP." : "فشل الإرسال — راجع السجل.") : `الاتصال غير مُهيأ: ${(res.data?.missing || []).join(" · ")}`);
       } else {
-        const res = await base44.functions.invoke("erpSync", payload);
+        const res = await appClient.functions.invoke("erpSync", payload);
         setStatus(res.data);
         setMessage(res.data?.configured ? "الاتصال مُهيأ." : "الاتصال غير مُهيأ بعد.");
       }
@@ -96,7 +96,7 @@ export default function ErpIntegration() {
       const text = await file.text();
       const records = JSON.parse(text);
       if (!Array.isArray(records)) throw new Error("الملف يجب أن يحتوي على مصفوفة JSON");
-      const res = await base44.functions.invoke("erpSync", { action: "import", entity: importEntity, records });
+      const res = await appClient.functions.invoke("erpSync", { action: "import", entity: importEntity, records });
       setMessage(`تم استيراد ${res.data?.imported ?? records.length} سجل إلى ${importEntity}.`);
       load();
     } catch (e) {

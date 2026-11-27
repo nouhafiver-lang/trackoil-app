@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { BarChart3, Award, ShieldCheck, Download } from "lucide-react";
@@ -19,10 +19,10 @@ export default function Reports() {
   async function loadData() {
     try {
       const [batches, analyses, producers, harvests] = await Promise.all([
-        base44.entities.Batch.list(),
-        base44.entities.LabAnalysis.list(),
-        base44.entities.Producer.list(),
-        base44.entities.Harvest.list(),
+        appClient.entities.Batch.list(),
+        appClient.entities.LabAnalysis.list(),
+        appClient.entities.Producer.list(),
+        appClient.entities.Harvest.list(),
       ]);
 
       const gradeCount = { 'بريميوم': 0, 'عادي': 0, 'مخاطر': 0 };

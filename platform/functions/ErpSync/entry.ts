@@ -1,11 +1,11 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { secrets } from 'base44:runtime';
+import { createClientFromRequest } from 'npm:@trackoil/sdk@0.0.0';
+import { secrets } from 'app:runtime';
 
 // Connecteur ERP — prêt à configurer. Ne simule jamais une connexion réelle.
 export default async function (req: Request): Promise<Response> {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    const appClient = createClientFromRequest(req);
+    const user = await appClient.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
@@ -17,7 +17,7 @@ export default async function (req: Request): Promise<Response> {
 
     let connection = null;
     if (connectionId) {
-      connection = await base44.entities.ErpConnection
+      connection = await appClient.entities.ErpConnection
         .get(connectionId)
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     }
@@ -32,7 +32,7 @@ export default async function (req: Request): Promise<Response> {
 
     async function log(direction: string, status: string, message: string, records = 0) {
       try {
-        await base44.entities.ErpLog.create({
+        await appClient.entities.ErpLog.create({
           connection_id: connectionId,
           direction,
           entity_name: body.entity || '',
@@ -87,7 +87,7 @@ export default async function (req: Request): Promise<Response> {
       const snapshot: Record<string, any> = {};
       for (const name of entities) {
         try {
-          const api: any = (base44.asServiceRole.entities as any)[name];
+          const api: any = (appClient.asServiceRole.entities as any)[name];
           if (!api) continue;
           const res = await api.list('-created_date');
           snapshot[name] = Array.isArray(res) ? res : (res?.items || []);
@@ -106,7 +106,7 @@ export default async function (req: Request): Promise<Response> {
       if (!entity || !records.length) {
         return Response.json({ error: 'entity و records مطلوبان' }, { status: 400 });
       }
-      const api: any = (base44.asServiceRole.entities as any)[entity];
+      const api: any = (appClient.asServiceRole.entities as any)[entity];
       if (!api) return Response.json({ error: `كيان غير معروف: ${entity}` }, { status: 400 });
       const created = await api.bulkCreate(records);
       await log('import', 'success', `استيراد ${records.length} سجل`, records.length);

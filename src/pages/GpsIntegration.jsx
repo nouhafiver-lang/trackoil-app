@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Map as MapIcon, Plus, X, Navigation, AlertTriangle, CheckCircle2, RefreshCw, Link2 } from "lucide-react";
 import { MapContainer, TileLayer, CircleMarker, Popup, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -27,9 +27,9 @@ export default function GpsIntegration() {
   async function load() {
     try {
       const [c, t, p] = await Promise.all([
-        base44.entities.GpsConnection.list("-created_date").catch(() => []),
-        base44.entities.Transport.list("-created_date").catch(() => []),
-        base44.entities.GpsPosition.list("-recorded_at").catch(() => []),
+        appClient.entities.GpsConnection.list("-created_date").catch(() => []),
+        appClient.entities.Transport.list("-created_date").catch(() => []),
+        appClient.entities.GpsPosition.list("-recorded_at").catch(() => []),
       ]);
       setConnections(c || []);
       setTransports(t || []);
@@ -41,7 +41,7 @@ export default function GpsIntegration() {
 
   async function checkStatus() {
     try {
-      const res = await base44.functions.invoke("shabGps", { action: "status" });
+      const res = await appClient.functions.invoke("shabGps", { action: "status" });
       setStatus(res.data);
     } catch (e) {
       setStatus({ configured: false, missing: [e?.response?.data?.error || e?.message || "تعذر الاتصال بالخدمة"] });
@@ -57,8 +57,8 @@ export default function GpsIntegration() {
 
   async function save(e) {
     e.preventDefault();
-    if (editId) await base44.entities.GpsConnection.update(editId, form);
-    else await base44.entities.GpsConnection.create(form);
+    if (editId) await appClient.entities.GpsConnection.update(editId, form);
+    else await appClient.entities.GpsConnection.create(form);
     setShowForm(false); setForm(EMPTY); setEditId(null); load();
   }
 
@@ -66,7 +66,7 @@ export default function GpsIntegration() {
     if (!selectedTransport || !plate) return;
     setBusy(true); setMessage("");
     try {
-      await base44.entities.Transport.update(selectedTransport, { truck_plate: plate });
+      await appClient.entities.Transport.update(selectedTransport, { truck_plate: plate });
       setMessage("تم ربط المركبة بعملية النقل.");
       load();
     } catch (e) {
@@ -78,7 +78,7 @@ export default function GpsIntegration() {
     if (!selectedTransport || !plate) { setMessage("اختر عملية نقل وأدخل رقم المركبة أولاً."); return; }
     setBusy(true); setMessage("");
     try {
-      const res = await base44.functions.invoke("shabGps", {
+      const res = await appClient.functions.invoke("shabGps", {
         action: "sync", base_url: connections[0]?.base_url || "",
         transport_id: selectedTransport, vehicle_plate: plate,
       });

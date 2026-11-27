@@ -260,7 +260,7 @@ const integrations = {
   },
 };
 
-export const base44 = {
+export const appClient = {
   auth,
   entities,
   functions,
@@ -268,4 +268,4 @@ export const base44 = {
   asServiceRole: { entities },
 };
 
-export default base44;
+export default appClient;

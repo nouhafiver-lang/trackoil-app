@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { MapPin, Plus, TreePine, Ruler, Trash2, Pencil, X } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState, Badge } from "@/components/ui/shared";
 import SmartFill from "@/components/SmartFill";
@@ -17,8 +17,8 @@ export default function Parcels() {
   async function load() {
     try {
       const [data, prodData] = await Promise.all([
-        base44.entities.Parcel.list(),
-        base44.entities.Producer.list(),
+        appClient.entities.Parcel.list(),
+        appClient.entities.Producer.list(),
       ]);
       setParcels(data || []);
       setProducers(prodData || []);
@@ -51,9 +51,9 @@ export default function Parcels() {
       producer_name: producer?.name || "",
     };
     if (editId) {
-      await base44.entities.Parcel.update(editId, payload);
+      await appClient.entities.Parcel.update(editId, payload);
     } else {
-      await base44.entities.Parcel.create(payload);
+      await appClient.entities.Parcel.create(payload);
     }
     setForm({ producer_id: "", parcel_number: "", surface_ha: "", variety: "بيشولين مغربية", soil_type: "", tree_count: "", planting_age: "", irrigation_type: "بعلي" });
     setEditId(null);
@@ -63,7 +63,7 @@ export default function Parcels() {
 
   async function remove(id) {
     if (!confirm("تأكيد حذف الزيتونة؟")) return;
-    try { await base44.entities.Parcel.delete(id); load(); } catch (e) {}
+    try { await appClient.entities.Parcel.delete(id); load(); } catch (e) {}
   }
 
   if (loading) return <LoadingState />;

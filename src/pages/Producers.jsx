@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Users, Plus, X, Phone, MapPin, Award, Trash2, Pencil } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState, Badge } from "@/components/ui/shared";
 import SmartFill from "@/components/SmartFill";
@@ -15,7 +15,7 @@ export default function Producers() {
 
   async function load() {
     try {
-      const data = await base44.entities.Producer.list();
+      const data = await appClient.entities.Producer.list();
       setProducers(data || []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
@@ -37,9 +37,9 @@ export default function Producers() {
     e.preventDefault();
     const producerNumber = form.producer_number || String(producers.length + 1).padStart(3, "0");
     if (editId) {
-      await base44.entities.Producer.update(editId, { ...form, producer_number: producerNumber });
+      await appClient.entities.Producer.update(editId, { ...form, producer_number: producerNumber });
     } else {
-      await base44.entities.Producer.create({
+      await appClient.entities.Producer.create({
         ...form,
         zone_code: "Z01",
         group_code: "A0",
@@ -55,7 +55,7 @@ export default function Producers() {
 
   async function remove(id) {
     if (!confirm("تأكيد حذف المنتج؟")) return;
-    try { await base44.entities.Producer.delete(id); load(); } catch (e) {}
+    try { await appClient.entities.Producer.delete(id); load(); } catch (e) {}
   }
 
   if (loading) return <LoadingState />;

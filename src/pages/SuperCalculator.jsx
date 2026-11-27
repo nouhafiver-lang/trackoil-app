@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Calculator, Sprout, Droplet, Boxes, AlertTriangle, TrendingDown, Truck, Warehouse, Scale } from "lucide-react";
 import { PageHeader, Card, LoadingState } from "@/components/ui/shared";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
@@ -24,11 +24,11 @@ export default function SuperCalculator() {
   async function load() {
     try {
       const [harvests, transports, batches, inventory, shipments] = await Promise.all([
-        base44.entities.Harvest.list(),
-        base44.entities.Transport.list(),
-        base44.entities.Batch.list(),
-        base44.entities.Inventory.list(),
-        base44.entities.Shipment.list(),
+        appClient.entities.Harvest.list(),
+        appClient.entities.Transport.list(),
+        appClient.entities.Batch.list(),
+        appClient.entities.Inventory.list(),
+        appClient.entities.Shipment.list(),
       ]);
 
       const hs = harvests || [];

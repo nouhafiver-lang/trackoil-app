@@ -1,7 +1,7 @@
 // TrackOil - Voice Action Engine
 // يحول الأمر الصوتي/النصي إلى إجراء حقيقي على النظام عبر LLM
 
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 
 // قائمة الكيانات المدعومة وحقولها الأساسية
 const ENTITY_MAP = {
@@ -36,7 +36,7 @@ const ROUTE_MAP = {
 };
 
 export async function interpretCommand(text, lang = "ar") {
-  const res = await base44.integrations.Core.InvokeLLM({
+  const res = await appClient.integrations.Core.InvokeLLM({
     prompt: `أنت محرك أوامر لمنصة TrackOil لتتبع زيت الزيتون. حلل أمر المستخدم وأرجع JSON يحتوي على إجراء قابل للتنفيذ.
 الأمر: "${text}"
 أنواع الإجراءات الممكنة:
@@ -81,14 +81,14 @@ export async function executeCommand(cmd) {
       if (!map) return { ok: false, reply: "ما عرفتش شنو الكيان اللي بغيتي تضيف" };
       const fields = cmd.fields || {};
       const record = { ...map.defaults, ...fields, name: fields.name || fields[map.name] };
-      const created = await base44.entities[map.entity].create(record);
+      const created = await appClient.entities[map.entity].create(record);
       return { ok: true, created: true, id: created?.id, reply: cmd.reply || "تزاد السجل بنجاح" };
     }
     if (type === "list") {
       const key = String(cmd.entity || "").toLowerCase();
       const map = ENTITY_MAP[key];
       if (!map) return { ok: false, reply: "ما عرفتشنو الكيان اللي بغيتي تشوف" };
-      const rows = await base44.entities[map.entity].list("-created_date", 5);
+      const rows = await appClient.entities[map.entity].list("-created_date", 5);
       return { ok: true, rows: rows || [], reply: cmd.reply || `لقايت ${(rows || []).length} سجل` };
     }
     if (type === "query") {

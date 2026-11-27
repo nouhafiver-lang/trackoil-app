@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Truck, Droplet, Plus, X, Navigation, MapPin, Trash2 } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState, Badge } from "@/components/ui/shared";
 import { gradeColor as oilGradeColor, OIL_CLASSIFICATION_NOTE } from "@/lib/oilClassification";
@@ -21,9 +21,9 @@ export default function Logistics() {
   async function load() {
     try {
       const [amontData, avalData, batchData] = await Promise.all([
-        base44.entities.OliveTransport.list("-created_date"),
-        base44.entities.Shipment.list("-created_date"),
-        base44.entities.Batch.list(),
+        appClient.entities.OliveTransport.list("-created_date"),
+        appClient.entities.Shipment.list("-created_date"),
+        appClient.entities.Batch.list(),
       ]);
       setAmont(amontData || []);
       setAval(avalData || []);
@@ -43,7 +43,7 @@ export default function Logistics() {
   async function handleAmontSubmit(e) {
     e.preventDefault();
     const now = new Date();
-    await base44.entities.OliveTransport.create({
+    await appClient.entities.OliveTransport.create({
       ...amontForm,
       transport_date: amontForm.transport_date || now.toISOString().slice(0, 10),
       transport_time: amontForm.transport_time || now.toTimeString().slice(0, 5),
@@ -61,7 +61,7 @@ export default function Logistics() {
     e.preventDefault();
     const batch = batches.find(b => b.id === avalForm.batch_id);
     const shipCode = `SHP-${String(aval.length + 1).padStart(3, "0")}`;
-    await base44.entities.Shipment.create({
+    await appClient.entities.Shipment.create({
       batch_id: avalForm.batch_id,
       batch_code: batch?.batch_code || "",
       ship_code: shipCode,
@@ -80,8 +80,8 @@ export default function Logistics() {
     load();
   }
 
-  async function removeAmont(id) { if (confirm("تأكيد الحذف؟")) { await base44.entities.OliveTransport.delete(id); load(); } }
-  async function removeAval(id) { if (confirm("تأكيد الحذف؟")) { await base44.entities.Shipment.delete(id); load(); } }
+  async function removeAmont(id) { if (confirm("تأكيد الحذف؟")) { await appClient.entities.OliveTransport.delete(id); load(); } }
+  async function removeAval(id) { if (confirm("تأكيد الحذف؟")) { await appClient.entities.Shipment.delete(id); load(); } }
 
   if (loading) return <LoadingState />;
   const inputCls = "w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500";

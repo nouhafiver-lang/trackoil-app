@@ -1,4 +1,4 @@
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { enqueue, getQueue, updateQueue, removeQueue, cacheSet, cacheGet } from "@/lib/offlineDb";
 import { logAudit } from "@/lib/audit";
 
@@ -9,7 +9,7 @@ export function isOnline() {
 
 async function getActor() {
   try {
-    const u = await base44.auth.me();
+    const u = await appClient.auth.me();
     if (u) {
       localStorage.setItem("trackoil_user", JSON.stringify({ id: u.id, email: u.email, full_name: u.full_name, sector_role: u.sector_role }));
       return u;
@@ -19,7 +19,7 @@ async function getActor() {
 }
 
 function entityApi(name) {
-  const api = base44.entities[name];
+  const api = appClient.entities[name];
   if (!api) throw new Error(`Entité inconnue : ${name}`);
   return api;
 }

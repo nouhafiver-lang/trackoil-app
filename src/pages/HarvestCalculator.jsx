@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Calculator, Sprout, Scale, Truck, TrendingUp, Package, Target } from "lucide-react";
 import { PageHeader, Card, LoadingState } from "@/components/ui/shared";
 import MaturityGauge from "@/components/MaturityGauge";
@@ -21,9 +21,9 @@ export default function HarvestCalculator() {
   async function load() {
     try {
       const [parcels, harvests, transports] = await Promise.all([
-        base44.entities.Parcel.list(),
-        base44.entities.Harvest.list(),
-        base44.entities.Transport.list(),
+        appClient.entities.Parcel.list(),
+        appClient.entities.Harvest.list(),
+        appClient.entities.Transport.list(),
       ]);
 
       const computed = (parcels || []).map(p => {

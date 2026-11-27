@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { getQueue } from "@/lib/offlineDb";
 import { syncQueue, isOnline } from "@/lib/offlineApi";
 
@@ -31,7 +31,7 @@ export function useOfflineSync() {
 
   useEffect(() => {
     refresh();
-    base44.auth.me()
+    appClient.auth.me()
       .then(u => { if (u) localStorage.setItem("trackoil_user", JSON.stringify({ id: u.id, email: u.email, full_name: u.full_name, sector_role: u.sector_role })); })
       .catch(() => {});
     const onOnline = () => { setOnline(true); syncNow(); };

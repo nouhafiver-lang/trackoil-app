@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import { Leaf, FlaskConical, Truck, QrCode, Mic, BarChart3, ArrowLeft, CheckCircle2, Globe, Sprout, ShieldCheck } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-const HERO = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/da3211d50_generated_image.png";
-const HARVEST = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/f90a6e4a9_generated_image.png";
-const LAB = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/8407b265c_generated_image.png";
-const LOGISTICS = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/2499e0731_generated_image.png";
-const LOGO = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/9932a4ed2_logo_white_.png";
+const HERO = "https://images.unsplash.com/photo-1445264718234-a623be589d37?auto=format&fit=crop&w=1600&q=80";
+const HARVEST = "https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=1200&q=80";
+const LAB = "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=1200&q=80";
+const LOGISTICS = "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80";
+const LOGO = "/logo.svg";
 
 const features = [
 { icon: Sprout, title: "تتبع من الزيتونة إلى الزجاجة", desc: "كل قطرة زيت لها مسار كامل: المنتج، الزيتونة، الحصاد، الاستخلاص، التحليل المخبري، والشحن." },

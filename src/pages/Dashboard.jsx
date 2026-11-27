@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
@@ -23,12 +23,12 @@ export default function Dashboard() {
   async function loadDashboard() {
     try {
       const [producers, parcels, harvests, batches, analyses, shipments] = await Promise.all([
-        base44.entities.Producer.list(),
-        base44.entities.Parcel.list(),
-        base44.entities.Harvest.list(),
-        base44.entities.Batch.list("-created_date", 10),
-        base44.entities.LabAnalysis.list(),
-        base44.entities.Shipment.list(),
+        appClient.entities.Producer.list(),
+        appClient.entities.Parcel.list(),
+        appClient.entities.Harvest.list(),
+        appClient.entities.Batch.list("-created_date", 10),
+        appClient.entities.LabAnalysis.list(),
+        appClient.entities.Shipment.list(),
       ]);
 
       const totalVolume = (batches || []).reduce((sum, b) => sum + (b.total_volume || 0), 0);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { FileText, Download, FileSpreadsheet, ArrowUp, ArrowDown } from "lucide-react";
@@ -21,13 +21,13 @@ export default function OfficialReports() {
   async function load() {
     try {
       const [batches, analyses, producers, parcels, harvests, processings, shipments] = await Promise.all([
-        base44.entities.Batch.list(),
-        base44.entities.LabAnalysis.list(),
-        base44.entities.Producer.list(),
-        base44.entities.Parcel.list(),
-        base44.entities.Harvest.list(),
-        base44.entities.Processing.list(),
-        base44.entities.Shipment.list(),
+        appClient.entities.Batch.list(),
+        appClient.entities.LabAnalysis.list(),
+        appClient.entities.Producer.list(),
+        appClient.entities.Parcel.list(),
+        appClient.entities.Harvest.list(),
+        appClient.entities.Processing.list(),
+        appClient.entities.Shipment.list(),
       ]);
       setData({ batches, analyses, producers, parcels, harvests, processings, shipments });
     } catch (e) {

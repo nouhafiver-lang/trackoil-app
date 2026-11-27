@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Check, ArrowLeft, Sprout, ShieldCheck, Sparkles, Building2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-const LOGO = "https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/9932a4ed2_logo_white_.png";
+const LOGO = "/logo.svg";
 
 const packs = [
   {

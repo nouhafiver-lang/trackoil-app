@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { ArrowRight, Package, Users, MapPin, TreeDeciduous, FlaskConical, Cog, Truck, QrCode, Plus, X, Image as ImageIcon } from "lucide-react";
 import { Card, LoadingState, Badge, EmptyState } from "@/components/ui/shared";
 import { statusColor, gradeColor, calculateQualityScore } from "@/lib/qualityEngine";
@@ -26,29 +26,29 @@ export default function BatchDetail() {
 
   async function load() {
     try {
-      const batchData = await base44.entities.Batch.get(id);
+      const batchData = await appClient.entities.Batch.get(id);
       setBatch(batchData);
 
       const harvestIds = batchData.harvest_ids || [];
-      const allHarvests = await base44.entities.Harvest.list();
+      const allHarvests = await appClient.entities.Harvest.list();
       const batchHarvests = allHarvests?.filter(h => harvestIds.includes(h.id)) || [];
       setHarvests(batchHarvests);
 
       const producerIds = [...new Set(batchHarvests.map(h => h.producer_name).filter(Boolean))];
-      const allProducers = await base44.entities.Producer.list();
+      const allProducers = await appClient.entities.Producer.list();
       setProducers(allProducers?.filter(p => producerIds.includes(p.name)) || []);
 
       const parcelIds = [...new Set(batchHarvests.map(h => h.parcel_id).filter(Boolean))];
-      const allParcels = await base44.entities.Parcel.list();
+      const allParcels = await appClient.entities.Parcel.list();
       setParcels(allParcels?.filter(p => parcelIds.includes(p.id)) || []);
 
-      const allProcessing = await base44.entities.Processing.list();
+      const allProcessing = await appClient.entities.Processing.list();
       setProcessing(allProcessing?.find(p => p.batch_id === id) || null);
 
-      const allAnalysis = await base44.entities.LabAnalysis.list();
+      const allAnalysis = await appClient.entities.LabAnalysis.list();
       setAnalysis(allAnalysis?.find(a => a.batch_id === id) || null);
 
-      const allShipments = await base44.entities.Shipment.list();
+      const allShipments = await appClient.entities.Shipment.list();
       setShipments(allShipments?.filter(s => s.batch_id === id) || []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
@@ -71,16 +71,16 @@ export default function BatchDetail() {
 
     let existing = analysis;
     if (existing) {
-      await base44.entities.LabAnalysis.update(existing.id, data);
+      await appClient.entities.LabAnalysis.update(existing.id, data);
     } else {
-      existing = await base44.entities.LabAnalysis.create(data);
+      existing = await appClient.entities.LabAnalysis.create(data);
     }
     setAnalysis({ ...existing, ...data });
 
     // حساب الجودة تلقائياً
     const harvest = harvests[0];
     const result = calculateQualityScore(data, processing, harvest);
-    await base44.entities.Batch.update(id, { quality_score: result.score, grade: result.grade });
+    await appClient.entities.Batch.update(id, { quality_score: result.score, grade: result.grade });
     setBatch({ ...batch, quality_score: result.score, grade: result.grade });
 
     setShowAnalysisForm(false);
@@ -109,15 +109,15 @@ export default function BatchDetail() {
 
     let result;
     if (processing) {
-      result = await base44.entities.Processing.update(processing.id, data);
+      result = await appClient.entities.Processing.update(processing.id, data);
       setProcessing({ ...processing, ...data });
     } else {
-      result = await base44.entities.Processing.create(data);
+      result = await appClient.entities.Processing.create(data);
       setProcessing(result);
     }
 
     // تحديث حالة الدفعة
-    await base44.entities.Batch.update(id, { status: "قيد المعالجة" });
+    await appClient.entities.Batch.update(id, { status: "قيد المعالجة" });
     setBatch({ ...batch, status: "قيد المعالجة" });
 
     setShowProcessingForm(false);
@@ -125,7 +125,7 @@ export default function BatchDetail() {
 
   async function handleMediaSave(field, fileUrl) {
     const updated = { [field]: fileUrl };
-    await base44.entities.Batch.update(id, updated);
+    await appClient.entities.Batch.update(id, updated);
     setBatch({ ...batch, ...updated });
   }
 

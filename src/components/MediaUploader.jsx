@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { X, FileText, Image as ImageIcon, Loader2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
@@ -12,7 +12,7 @@ export default function MediaUploader({ label, type = "image", currentUrl, accep
     if (!file) return;
     setUploading(true);
     try {
-      const res = await base44.integrations.Core.UploadPublicFile({ file });
+      const res = await appClient.integrations.Core.UploadPublicFile({ file });
       const fileUrl = res.file_url;
       setUrl(fileUrl);
       await onSave(fileUrl);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Brain, BookOpen } from "lucide-react";
@@ -13,7 +13,7 @@ export default function KnowledgePanel({ trigger }) {
 
   async function load() {
     try {
-      const data = await base44.entities.Knowledge.list("-created_date", 20);
+      const data = await appClient.entities.Knowledge.list("-created_date", 20);
       setItems(data || []);
     } catch {}
     setLoading(false);

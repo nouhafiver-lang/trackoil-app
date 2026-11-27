@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Bell, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
@@ -45,8 +45,8 @@ export default function Alerts() {
   async function loadAlerts() {
     try {
       const [analyses, batches] = await Promise.all([
-        base44.entities.LabAnalysis.list('-analysis_date', 20),
-        base44.entities.Batch.list('-created_date', 20),
+        appClient.entities.LabAnalysis.list('-analysis_date', 20),
+        appClient.entities.Batch.list('-created_date', 20),
       ]);
 
       const generated = [];

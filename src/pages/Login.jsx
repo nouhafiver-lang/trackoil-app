@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,8 +21,8 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await base44.auth.loginViaEmailPassword(email, password);
-      try { await base44.auth.updateMe({ sector_role: role }); } catch (_) {}
+      await appClient.auth.loginViaEmailPassword(email, password);
+      try { await appClient.auth.updateMe({ sector_role: role }); } catch (_) {}
       window.location.href = "/dashboard";
     } catch (err) {
       setError(err.message || "Invalid email or password");
@@ -32,7 +32,7 @@ export default function Login() {
   };
 
   const handleGoogle = () => {
-    base44.auth.loginWithProvider("google", "/dashboard");
+    appClient.auth.loginWithProvider("google", "/dashboard");
   };
 
   return (

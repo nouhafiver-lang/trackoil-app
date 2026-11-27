@@ -1,7 +1,7 @@
 // TrackOil - Smart Ingestion
 // المساعد الذكي: كيحلل أي نص والي بلا ترتيب وكيوزع المستخلص على الكيانات المناسبة تلقائيا
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { Wand2, Loader2, CheckCircle2, AlertCircle, Database } from "lucide-react";
 import { Card } from "@/components/ui/shared";
 
@@ -24,7 +24,7 @@ export default function SmartIngest() {
     if (!text.trim()) return;
     setLoading(true); setResult(null);
     try {
-      const res = await base44.integrations.Core.InvokeLLM({
+      const res = await appClient.integrations.Core.InvokeLLM({
         prompt: `أنت محرك استيراد ذكي لمنصة TrackOil لتتبع زيت الزيتون.
 حلل النص التالي واستخرج كل المعلومات المتعلقة بالمنتجين، الحقول، الحصاد، الدفعات، المعالجة، التحاليل المختبرية، والشحنات.
 مهم جداً: سمّ كل كيان باسم واضح ومعبّر (مثلا اسم المنتج، رقم الحقل، رمز الدفعة) — ما تخليش شي حقل فارغ بلا قيمة معقولة. عمّر كل الحقول اللي تقدر تستنتجها من النص. إلا ما لقيتيش قيمة لحقل معين، خليه null (ما تخترعش قيم).
@@ -79,7 +79,7 @@ export default function SmartIngest() {
     const producerMap = {}; // name -> id
     for (const p of producers) {
       try {
-        const created = await base44.entities.Producer.create({
+        const created = await appClient.entities.Producer.create({
           name: p.name || "بدون اسم",
           phone: p.phone, region: p.region, address: p.address,
           country: p.country || "المغرب", certifications: p.certifications,
@@ -90,7 +90,7 @@ export default function SmartIngest() {
     }
     // جلب المنتجين الموجودين للربط
     let allProducers = [];
-    try { allProducers = await base44.entities.Producer.list(); } catch {}
+    try { allProducers = await appClient.entities.Producer.list(); } catch {}
 
     // 2) الحقول
     const parcels = parsed.parcels || [];
@@ -98,7 +98,7 @@ export default function SmartIngest() {
     for (const par of parcels) {
       try {
         const pid = producerMap[par.producer_name] || (allProducers.find(p => p.name === par.producer_name) || {}).id;
-        const created = await base44.entities.Parcel.create({
+        const created = await appClient.entities.Parcel.create({
           producer_id: pid,
           producer_name: par.producer_name,
           parcel_number: par.parcel_number,
@@ -113,7 +113,7 @@ export default function SmartIngest() {
       } catch {}
     }
     let allParcels = [];
-    try { allParcels = await base44.entities.Parcel.list(); } catch {}
+    try { allParcels = await appClient.entities.Parcel.list(); } catch {}
 
     // 3) الحصاد
     const harvests = parsed.harvests || [];
@@ -121,7 +121,7 @@ export default function SmartIngest() {
       try {
         let parcelId = parcelMap[`${h.parcel_number}|${h.producer_name || ""}`] ||
           (allParcels.find(p => p.parcel_number === h.parcel_number && (!h.producer_name || p.producer_name === h.producer_name)) || {}).id;
-        const created = await base44.entities.Harvest.create({
+        const created = await appClient.entities.Harvest.create({
           parcel_id: parcelId,
           producer_name: h.producer_name,
           parcel_number: h.parcel_number,
@@ -140,7 +140,7 @@ export default function SmartIngest() {
     const batchMap = {}; // batch_code -> id
     for (const b of batches) {
       try {
-        const created = await base44.entities.Batch.create({
+        const created = await appClient.entities.Batch.create({
           batch_code: b.batch_code,
           unit_code: b.unit_code || "MHJ01",
           total_volume: b.total_volume,
@@ -151,14 +151,14 @@ export default function SmartIngest() {
       } catch {}
     }
     let allBatches = [];
-    try { allBatches = await base44.entities.Batch.list(); } catch {}
+    try { allBatches = await appClient.entities.Batch.list(); } catch {}
 
     // 5) المعالجة
     const processings = parsed.processings || [];
     for (const p of processings) {
       try {
         const bid = batchMap[p.batch_code] || (allBatches.find(b => b.batch_code === p.batch_code) || {}).id;
-        const created = await base44.entities.Processing.create({
+        const created = await appClient.entities.Processing.create({
           batch_id: bid, batch_code: p.batch_code, method: p.method,
           temperature: p.temperature, malaxation_duration: p.malaxation_duration,
           machine_number: p.machine_number, operator: p.operator, processing_date: p.processing_date,
@@ -172,7 +172,7 @@ export default function SmartIngest() {
     for (const a of labs) {
       try {
         const bid = batchMap[a.batch_code] || (allBatches.find(b => b.batch_code === a.batch_code) || {}).id;
-        const created = await base44.entities.LabAnalysis.create({
+        const created = await appClient.entities.LabAnalysis.create({
           batch_id: bid, batch_code: a.batch_code, acidity: a.acidity, peroxide: a.peroxide,
           polyphenols: a.polyphenols, moisture: a.moisture, analysis_date: a.analysis_date, lab_name: a.lab_name,
         });
@@ -185,7 +185,7 @@ export default function SmartIngest() {
     for (const s of shipments) {
       try {
         const bid = batchMap[s.batch_code] || (allBatches.find(b => b.batch_code === s.batch_code) || {}).id;
-        const created = await base44.entities.Shipment.create({
+        const created = await appClient.entities.Shipment.create({
           batch_id: bid, batch_code: s.batch_code, recipient: s.recipient,
           recipient_address: s.recipient_address, transporter: s.transporter,
           transport_conditions: s.transport_conditions, ship_date: s.ship_date,

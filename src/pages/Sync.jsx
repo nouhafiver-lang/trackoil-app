@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { RefreshCw, Wifi, WifiOff, AlertTriangle, Clock, Database, History } from "lucide-react";
 import { PageHeader, Card, LoadingState, EmptyState } from "@/components/ui/shared";
 import { useOfflineSync } from "@/lib/useOfflineSync";
@@ -30,7 +30,7 @@ export default function Sync() {
     for (const e of entities) meta[e] = await cacheMeta(`list:${e}`);
     setCache(meta);
     try {
-      const res = await base44.entities.AuditLog.list("-created_date");
+      const res = await appClient.entities.AuditLog.list("-created_date");
       setLogs((res || []).slice(0, 50));
     } catch (_) { setLogs([]); }
     setLoading(false);

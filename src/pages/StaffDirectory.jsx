@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { UserCheck, Trash2, X, ScanFace, AlertTriangle, Pencil } from "lucide-react";
@@ -20,7 +20,7 @@ export default function StaffDirectory() {
   useEffect(() => { load(); }, []);
 
   async function load() {
-    try { setStaff((await base44.entities.Staff.list()) || []); }
+    try { setStaff((await appClient.entities.Staff.list()) || []); }
     catch (e) { console.error(e); }
     finally { setLoading(false); }
   }
@@ -41,9 +41,9 @@ export default function StaffDirectory() {
     e.preventDefault();
     try {
       if (editId) {
-        await base44.entities.Staff.update(editId, { ...form });
+        await appClient.entities.Staff.update(editId, { ...form });
       } else {
-        await base44.entities.Staff.create({ ...form, face_verified: false, attendance_status: "حاضر" });
+        await appClient.entities.Staff.create({ ...form, face_verified: false, attendance_status: "حاضر" });
       }
       setForm({ full_name: "", role: "", phone: "", id_number: "", health_cert_expiry: "", hire_date: "" });
       setEditId(null);
@@ -57,25 +57,25 @@ export default function StaffDirectory() {
     try {
       // رفع صورة الوجه (اختياري) ثم تفعيل التحقق
       const file = await fetch(snapshot).then(r => r.blob());
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      await base44.entities.Staff.update(faceTarget.id, { face_verified: true });
+      const { file_url } = await appClient.integrations.Core.UploadFile({ file });
+      await appClient.entities.Staff.update(faceTarget.id, { face_verified: true });
       setFaceTarget(null);
       load();
     } catch (e) {
       // حتى لو الرفع فشل، نعلم التحقق كتم
-      try { await base44.entities.Staff.update(faceTarget.id, { face_verified: true }); } catch {}
+      try { await appClient.entities.Staff.update(faceTarget.id, { face_verified: true }); } catch {}
       setFaceTarget(null);
       load();
     }
   }
 
   async function setAttendance(id, status) {
-    try { await base44.entities.Staff.update(id, { attendance_status: status }); load(); } catch (e) {}
+    try { await appClient.entities.Staff.update(id, { attendance_status: status }); load(); } catch (e) {}
   }
 
   async function remove(id) {
     if (!confirm(isRTL ? "تأكيد حذف الموظف؟" : "Confirmer la suppression ?")) return;
-    try { await base44.entities.Staff.delete(id); load(); } catch (e) {}
+    try { await appClient.entities.Staff.delete(id); load(); } catch (e) {}
   }
 
   function certAlert(s) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Droplet } from "lucide-react";
@@ -16,7 +16,7 @@ export default function Assistant() {
 
   async function onLearn(fact) {
     try {
-      await base44.entities.Knowledge.create({
+      await appClient.entities.Knowledge.create({
         key: fact.key,
         topic: fact.topic,
         content: fact.content,

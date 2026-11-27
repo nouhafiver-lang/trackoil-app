@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { DownloadCloud, UploadCloud, Loader2, Droplet, Info, FileText, FileSpreadsheet, FileType, Image as ImageIcon, FileJson } from "lucide-react";
@@ -22,8 +22,8 @@ export default function ImportExport() {
     if (!file) return;
     setImporting(true); setMsg(null);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      const res = await base44.integrations.Core.ExtractDataFromUploadedFile({
+      const { file_url } = await appClient.integrations.Core.UploadFile({ file });
+      const res = await appClient.integrations.Core.ExtractDataFromUploadedFile({
         file_url,
         json_schema: {
           type: "object",
@@ -37,8 +37,8 @@ export default function ImportExport() {
       });
       const raw = res.output;
       const rows = Array.isArray(raw) ? raw : (raw?.rows || (raw ? [raw] : []));
-      if (rows.length && base44.entities[target]) {
-        await base44.entities[target].bulkCreate(rows);
+      if (rows.length && appClient.entities[target]) {
+        await appClient.entities[target].bulkCreate(rows);
       }
       trackEvent("upload_document", { entity: target, rows_imported: rows.length });
       setMsg(`${t("imported")}: ${rows.length} ${target}`);

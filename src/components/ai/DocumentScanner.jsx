@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Camera, Upload, Loader2, FileText, ScanFace, PenTool } from "lucide-react";
@@ -17,9 +17,9 @@ export default function DocumentScanner({ onLearn }) {
     if (!file) return;
     setBusy(true); setResult(null); setError(null); setPreview(null);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await appClient.integrations.Core.UploadFile({ file });
       if (file.type.startsWith("image/")) setPreview(file_url);
-      const res = await base44.integrations.Core.InvokeLLM({
+      const res = await appClient.integrations.Core.InvokeLLM({
         prompt: "تحليل وثيقة/صورة في سياق تتبع زيت الزيتون. استخرج: نص OCR كامل، هل يوجد توقيع (signature)؟ هل يوجد وجه (face)؟ نوع الوثيقة، وأي بيانات منظمة مفيدة (اسم المنتج، رقم الدفعة، الحموضة...).",
         file_urls: [file_url],
         response_json_schema: {

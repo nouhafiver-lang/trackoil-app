@@ -3,7 +3,7 @@ import { Users, TreePine, Sprout, FlaskConical, Truck, LayoutDashboard, QrCode, 
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 import { canAccess, roleLabel } from "@/lib/roles";
 import SuspendedPage from "@/pages/SuspendedPage";
 import { LoadingState } from "@/components/ui/shared";
@@ -20,8 +20,8 @@ export default function Layout() {
   const isRTL = currentLang.dir === 'rtl';
 
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
-    base44.functions.invoke("accountAccess", {})
+    appClient.auth.me().then(setUser).catch(() => setUser(null));
+    appClient.functions.invoke("accountAccess", {})
       .then((res) => setAccount(res.data))
       .catch(() => setAccount(null))
       .finally(() => setCheckingAccount(false));
@@ -67,7 +67,7 @@ export default function Layout() {
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-white ring-1 ring-stone-200">
               <img
-                src="https://media.base44.com/images/public/6a5d50d0bd63bb033771753f/9932a4ed2_logo_white_.png"
+                src="/logo.svg"
                 alt="TrackOil Logo"
                 className="w-full h-full object-cover"
               />

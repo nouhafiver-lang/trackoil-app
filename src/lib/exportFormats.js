@@ -1,7 +1,7 @@
 // TrackOil - Export multi-format (PDF / Word / Excel / Image)
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-import { base44 } from "@/api/base44Client";
+import { appClient } from "@/api/appClient";
 
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -44,7 +44,7 @@ function toRows(arr) {
 export async function fetchDatabase() {
   const out = {};
   for (const e of ["Producer", "Parcel", "Harvest", "Batch", "Processing", "LabAnalysis", "Shipment", "Inventory", "Staff", "Archive", "Tracking", "Knowledge"]) {
-    try { out[e] = await base44.entities[e].list(); } catch { out[e] = []; }
+    try { out[e] = await appClient.entities[e].list(); } catch { out[e] = []; }
   }
   return out;
 }

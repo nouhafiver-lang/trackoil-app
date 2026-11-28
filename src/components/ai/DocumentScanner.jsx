@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { appClient } from "@/api/appClient";
+import { ocrImage } from "@/lib/ocr";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTranslation } from "@/lib/i18n";
 import { Camera, Upload, Loader2, FileText, ScanFace, PenTool } from "lucide-react";
@@ -19,20 +20,42 @@ export default function DocumentScanner({ onLearn }) {
     try {
       const { file_url } = await appClient.integrations.Core.UploadFile({ file });
       if (file.type.startsWith("image/")) setPreview(file_url);
-      const res = await appClient.integrations.Core.InvokeLLM({
-        prompt: "تحليل وثيقة/صورة في سياق تتبع زيت الزيتون. استخرج: نص OCR كامل، هل يوجد توقيع (signature)؟ هل يوجد وجه (face)؟ نوع الوثيقة، وأي بيانات منظمة مفيدة (اسم المنتج، رقم الدفعة، الحموضة...).",
-        file_urls: [file_url],
-        response_json_schema: {
-          type: "object",
-          properties: {
-            ocr_text: { type: "string" },
-            has_signature: { type: "boolean" },
-            has_face: { type: "boolean" },
-            doc_type: { type: "string" },
-            structured: { type: "object", additionalProperties: true }
-          }
-        },
-      });
+
+      let localOcr = "";
+      if (file.type.startsWith("image/")) {
+        try { localOcr = (await ocrImage(file))?.text || ""; } catch {}
+      }
+
+      let res = null;
+      try {
+        res = await appClient.integrations.Core.InvokeLLM({
+          prompt: `تحليل وثيقة/صورة في سياق تتبع زيت الزيتون. استخرج: نص OCR كامل، هل يوجد توقيع (signature)؟ هل يوجد وجه (face)؟ نوع الوثيقة، وأي بيانات منظمة مفيدة (اسم المنتج، رقم الدفعة، الحموضة...).\n\nTexte OCR local (si disponible):\n${localOcr || "(aucun)"}`,
+          file_urls: [file_url],
+          response_json_schema: {
+            type: "object",
+            properties: {
+              ocr_text: { type: "string" },
+              has_signature: { type: "boolean" },
+              has_face: { type: "boolean" },
+              doc_type: { type: "string" },
+              structured: { type: "object", additionalProperties: true }
+            }
+          },
+        });
+      } catch {}
+
+      if (!res) {
+        res = {
+          ocr_text: localOcr,
+          has_signature: /signature|signé|توقيع/i.test(localOcr),
+          has_face: false,
+          doc_type: localOcr ? "document scanné (OCR local)" : "document",
+          structured: {},
+        };
+      } else if (!res.ocr_text && localOcr) {
+        res.ocr_text = localOcr;
+      }
+
       setResult(res);
       onLearn?.({ key: file.name || "scan", topic: res.doc_type || "scan", content: res.ocr_text || "", source: "scan" });
     } catch {

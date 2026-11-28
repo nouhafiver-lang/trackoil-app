@@ -11,6 +11,10 @@ const dataDir = path.join(__dirname, 'data');
 const dbPath = path.join(dataDir, 'trackoil.db');
 const distDir = path.join(rootDir, 'dist');
 const port = Number(process.env.PORT || 3001);
+const AI_BASE_URL = String(process.env.AI_BASE_URL || process.env.OLLAMA_BASE_URL || '').replace(/\/$/, '');
+const AI_API_KEY = String(process.env.AI_API_KEY || process.env.OLLAMA_API_KEY || 'ollama').trim();
+const AI_MODEL = String(process.env.AI_MODEL || process.env.OLLAMA_MODEL || 'llama3.2').trim();
+const AI_ENABLED = Boolean(AI_BASE_URL);
 
 fs.mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(dbPath);
@@ -482,6 +486,53 @@ async function handleFunction(name, body, user) {
   return { error: `Unknown function: ${name}` };
 }
 
+async function callAIChat(messages, { jsonSchema, temperature = 0.2 } = {}) {
+  if (!AI_ENABLED) return null;
+  const body = {
+    model: AI_MODEL,
+    messages,
+    temperature,
+    stream: false,
+  };
+  if (jsonSchema) {
+    body.response_format = { type: 'json_schema', json_schema: { name: 'response', strict: false, schema: jsonSchema } };
+  }
+  const res = await fetch(`${AI_BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${AI_API_KEY}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`AI request failed (${res.status})`);
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content || '';
+  if (jsonSchema) {
+    try { return JSON.parse(content); } catch {
+      const m = content.match(/\{[\s\S]*\}/);
+      if (m) return JSON.parse(m[0]);
+    }
+  }
+  return content;
+}
+
+async function aiStructured(prompt, schema, fileUrls = []) {
+  const content = [{ type: 'text', text: prompt }];
+  for (const url of (fileUrls || []).slice(0, 4)) {
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) content.push({ type: 'image_url', image_url: { url } });
+  }
+  const messages = [
+    { role: 'system', content: 'You are a helpful assistant for an olive oil traceability platform. Return valid JSON matching the requested schema. Use null for unknown values. Do not invent facts.' },
+    { role: 'user', content: content.length === 1 ? prompt : content },
+  ];
+  try {
+    const out = await callAIChat(messages, { jsonSchema: schema });
+    if (out && typeof out === 'object') return out;
+  } catch (e) {
+    console.error('AI structured error:', e.message);
+  }
+  return null;
+}
+
 function schemaDefaults(schema, depth = 0) {
   if (!schema || depth > 6) return {};
   if (schema.type === 'array') return [];
@@ -498,14 +549,19 @@ function schemaDefaults(schema, depth = 0) {
   return result;
 }
 
-function llmResult(body) {
+async function llmResult(body) {
   const schema = body?.response_json_schema;
   const prompt = String(body?.prompt || '');
   const result = schemaDefaults(schema);
   const text = prompt.replace(/\s+/g, ' ').trim();
-  const lower = text.toLowerCase();
 
-  // Voice/action commands
+  // Try configured open-source/OpenAI-compatible AI first
+  if (AI_ENABLED && schema) {
+    const ai = await aiStructured(prompt, schema, body?.file_urls || body?.fileUrls || []);
+    if (ai && typeof ai === 'object') return { ...result, ...ai };
+  }
+
+  // Voice/action commands fallback
   if (Object.prototype.hasOwnProperty.call(result, 'action_type')) {
     const cmdMatch = text.match(/الأمر\s*[:：]\s*"([^"]+)"/) || text.match(/الأمر\s*[:：]\s*(.+)$/);
     const cmd = (cmdMatch ? cmdMatch[1] : text).trim();
@@ -521,41 +577,30 @@ function llmResult(body) {
     ];
     const codeMatch = cmd.match(/\b([A-Z]{2,}[\w-]*-\d[\w-]*)\b/i) || cmd.match(/رمز\s*[:：]?\s*([\w-]+)/);
     if (codeMatch && /بحث|scan|تتبع|رمز|code|find/i.test(c)) {
-      result.action_type = 'search_batch';
-      result.code = codeMatch[1];
-      result.reply = `غادي نقلب على الدفعة ${codeMatch[1]}`;
-      return result;
+      result.action_type = 'search_batch'; result.code = codeMatch[1]; result.reply = `غادي نقلب على الدفعة ${codeMatch[1]}`; return result;
     }
     if (/زيد|أضف|انشئ|create|add|سجل/i.test(c)) {
       const ent = /منتج|producer/.test(c) ? 'producer' : /قطعة|parcel/.test(c) ? 'parcel' : /حصاد|harvest/.test(c) ? 'harvest' : /دفعة|batch/.test(c) ? 'batch' : /شحن|shipment/.test(c) ? 'shipment' : '';
-      if (ent) {
-        result.action_type = 'create';
-        result.entity = ent;
-        result.fields = result.fields && typeof result.fields === 'object' ? result.fields : {};
-        result.reply = `غادي نفتح إضافة ${ent}`;
-        return result;
-      }
+      if (ent) { result.action_type='create'; result.entity=ent; result.fields = result.fields && typeof result.fields==='object'?result.fields:{}; result.reply=`غادي نفتح إضافة ${ent}`; return result; }
     }
     if (/عرض|قائمة|list|وريني|شوف/i.test(c)) {
       const ent = /منتج|producer/.test(c) ? 'producer' : /قطعة|parcel/.test(c) ? 'parcel' : /حصاد|harvest/.test(c) ? 'harvest' : /دفعة|batch/.test(c) ? 'batch' : /شحن|shipment/.test(c) ? 'shipment' : '';
-      if (ent) { result.action_type = 'list'; result.entity = ent; result.reply = `ها آخر سجلات ${ent}`; return result; }
+      if (ent) { result.action_type='list'; result.entity=ent; result.reply=`ها آخر سجلات ${ent}`; return result; }
     }
     for (const [route, rx] of routeMap) {
-      if (rx.test(c) && /فتح|اذهب|انتقل|go|open|navigate|وريني|عرض|صفحة/i.test(c)) {
-        result.action_type = 'navigate'; result.route = route; result.reply = `غادي نفتح صفحة ${route}`; return result;
-      }
+      if (rx.test(c) && /فتح|اذهب|انتقل|go|open|navigate|وريني|عرض|صفحة/i.test(c)) { result.action_type='navigate'; result.route=route; result.reply=`غادي نفتح صفحة ${route}`; return result; }
     }
-    if (/فتح|اذهب|انتقل|go|open|navigate/i.test(c)) {
-      for (const [route, rx] of routeMap) if (rx.test(c)) { result.action_type='navigate'; result.route=route; result.reply=`غادي نفتح ${route}`; return result; }
-    }
+    for (const [route, rx] of routeMap) if (rx.test(c)) { result.action_type='navigate'; result.route=route; result.reply=`غادي نفتح ${route}`; return result; }
     result.action_type = 'query';
     result.reply = cmd ? `وصلني الأمر: ${cmd}` : 'قول ليا شنو بغيتي ندير بالضبط.';
     return result;
   }
 
-  // Smart ingest / structured extraction prompts: keep valid shape
-  if (schema?.properties && ('producers' in schema.properties || 'harvests' in schema.properties || 'batches' in schema.properties)) {
-    return result; // valid empty structure
+  if (AI_ENABLED && !schema) {
+    try {
+      const out = await callAIChat([{ role: 'user', content: prompt }]);
+      if (typeof out === 'string' && out.trim()) return { reply: out, text: out };
+    } catch {}
   }
   return result;
 }
@@ -585,10 +630,20 @@ async function handleIntegration(kind, body) {
     return { signed_url: `/api/files/${id}` };
   }
   if (kind === 'extract') {
-    return { status: 'success', output: schemaDefaults(body?.json_schema) };
+    const schema = body?.json_schema || { type: 'object', properties: {} };
+    const fileUrl = body?.file_url || body?.fileUrl || '';
+    if (AI_ENABLED && fileUrl) {
+      const ai = await aiStructured(
+        `Extract data from this document/image. Return JSON matching the schema. Focus on olive oil lab/traceability fields when present.`,
+        schema,
+        [fileUrl]
+      );
+      if (ai && typeof ai === 'object') return { status: 'success', output: ai };
+    }
+    return { status: 'success', output: schemaDefaults(schema) };
   }
   if (kind === 'llm') {
-    return llmResult(body);
+    return await llmResult(body);
   }
   return { error: 'Unknown integration' };
 }

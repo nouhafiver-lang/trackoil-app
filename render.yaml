@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: trackoil-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/public-settings
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false

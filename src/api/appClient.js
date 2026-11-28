@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 const TOKEN_KEY = 'trackoil_token';
 const USER_KEY = 'trackoil_user';
 const SIGNED_OUT_KEY = 'trackoil_signed_out';

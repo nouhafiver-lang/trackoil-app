@@ -28,20 +28,23 @@ npm run start
 
 Le projet supporte un fournisseur IA **OpenAI-compatible** (recommandé: [Ollama](https://ollama.com)) pour remplacer les fonctions IA.
 
-### Avec Ollama (local, open source)
+### Avec Ollama (local, open source, gratuit)
 
-1. Installer Ollama et lancer un modèle:
+Option Docker (gratuit):
 ```bash
-ollama pull llama3.2
-ollama serve
+docker compose up -d ollama
+docker exec -it $(docker ps -qf name=ollama) ollama pull llama3.2
 ```
-2. Configurer `.env` (voir `.env.example`):
+
+Ou installation locale: https://ollama.com puis `ollama pull llama3.2`.
+
+Configurer `.env` (voir `.env.example`):
 ```env
 AI_BASE_URL=http://localhost:11434/v1
 AI_API_KEY=ollama
 AI_MODEL=llama3.2
 ```
-3. Redémarrer le serveur.
+Redémarrer le serveur. Sans IA configurée, l’app utilise des fallbacks locaux gratuits (règles/OCR Tesseract.js).
 
 Fonctionnalités IA couvertes:
 - **InvokeLLM / Assistant vocal**: commandes structurées + réponses via modèle si configuré, fallback rule-based local.

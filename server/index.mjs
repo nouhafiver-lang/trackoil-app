@@ -632,13 +632,24 @@ async function handleIntegration(kind, body) {
   if (kind === 'extract') {
     const schema = body?.json_schema || { type: 'object', properties: {} };
     const fileUrl = body?.file_url || body?.fileUrl || '';
-    if (AI_ENABLED && fileUrl) {
-      const ai = await aiStructured(
-        `Extract data from this document/image. Return JSON matching the schema. Focus on olive oil lab/traceability fields when present.`,
-        schema,
-        [fileUrl]
-      );
+    const text = String(body?.text || '').trim();
+    if (AI_ENABLED && (fileUrl || text)) {
+      const prompt = `Extract data from this document/image. Return JSON matching the schema. Focus on olive oil lab/traceability fields when present.${text ? `\n\nOCR/text:\n${text.slice(0, 12000)}` : ''}`;
+      const ai = await aiStructured(prompt, schema, fileUrl ? [fileUrl] : []);
       if (ai && typeof ai === 'object') return { status: 'success', output: ai };
+    }
+    if (text) {
+      // Free fallback: basic regex extraction for common lab fields
+      const out = schemaDefaults(schema);
+      const num = (labels) => { for (const l of labels) { const m = text.match(new RegExp(l + '[^0-9]{0,20}([0-9]+(?:[.,][0-9]+)?)', 'i')); if (m) return Number(m[1].replace(',', '.')); } };
+      if ('acidity' in out) out.acidity = num(['acidit', 'حموضة', 'acidity']) ?? out.acidity;
+      if ('peroxide' in out) out.peroxide = num(['peroxid', 'بيروكسيد', 'peroxide']) ?? out.peroxide;
+      if ('k232' in out) out.k232 = num(['k232']) ?? out.k232;
+      if ('k270' in out) out.k270 = num(['k270']) ?? out.k270;
+      if ('delta_k' in out) out.delta_k = num(['delta ?k', 'Δk', 'دلتا']) ?? out.delta_k;
+      if ('polyphenols' in out) out.polyphenols = num(['polyph', 'بوليفينول']) ?? out.polyphenols;
+      if ('moisture' in out) out.moisture = num(['moisture', 'رطوبة']) ?? out.moisture;
+      return { status: 'success', output: out };
     }
     return { status: 'success', output: schemaDefaults(schema) };
   }

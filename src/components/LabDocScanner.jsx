@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { appClient } from "@/api/appClient";
+import { ocrImage } from "@/lib/ocr";
 import { FileScan, Loader2, Upload } from "lucide-react";
 
 // استيراد نتائج المختبر من PDF/صورة واستخراج القيم أوتوماتيكياً (OCR + AI).
@@ -15,6 +16,10 @@ export default function LabDocScanner({ onExtract }) {
       const up = await appClient.integrations.Core.UploadPrivateFile({ file });
       const signed = await appClient.integrations.Core.CreateFileSignedUrl({ file_uri: up.file_uri, expires_in: 600 });
       const fileUrl = signed.signed_url;
+      let ocrText = "";
+      if (file.type.startsWith("image/")) {
+        try { ocrText = (await ocrImage(file))?.text || ""; } catch {}
+      }
       const schema = {
         type: "object",
         properties: {
@@ -32,7 +37,7 @@ export default function LabDocScanner({ onExtract }) {
           analysis_date: { type: "string" },
         },
       };
-      const res = await appClient.integrations.Core.ExtractDataFromUploadedFile({ file_url: fileUrl, json_schema: schema });
+      const res = await appClient.integrations.Core.ExtractDataFromUploadedFile({ file_url: fileUrl, json_schema: schema, text: ocrText });
       if (res?.status === "success" && res.output) {
         const data = Array.isArray(res.output) ? res.output[0] : res.output;
         onExtract(data);

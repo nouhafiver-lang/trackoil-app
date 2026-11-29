@@ -304,6 +304,50 @@ const functions = {
   },
 };
 
+const AI_BASE = (import.meta.env.VITE_AI_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
+const AI_KEY = import.meta.env.VITE_AI_API_KEY || '';
+const AI_MODEL = import.meta.env.VITE_AI_MODEL || 'llama-3.3-70b-versatile';
+
+async function directLLM(args = {}) {
+  if (!AI_KEY) throw authError('AI not configured. Set VITE_AI_API_KEY or VITE_API_BASE_URL.', 503);
+  const prompt = args.prompt || '';
+  const schema = args.response_json_schema;
+  const system = schema
+    ? 'Return valid JSON only. No markdown. Match the requested schema.'
+    : 'You are a helpful assistant.';
+  const user = schema ? `${prompt}\n\nJSON schema:\n${JSON.stringify(schema)}` : prompt;
+  const res = await fetch(`${AI_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${AI_KEY}` },
+    body: JSON.stringify({ model: AI_MODEL, temperature: 0.2, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw authError(payload?.error?.message || `AI request failed (${res.status})`, res.status);
+  const content = payload?.choices?.[0]?.message?.content || '';
+  if (!schema) return content;
+  try { return JSON.parse(content); } catch {
+    const m = content.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    if (m) return JSON.parse(m[0]);
+    throw authError('AI returned invalid JSON', 502);
+  }
+}
+
+async function directExtract(args = {}) {
+  const schema = args?.json_schema;
+  if (!schema) throw authError('json_schema is required', 400);
+  let text = '';
+  if (args?.file_url) {
+    try { const r = await fetch(args.file_url); text = await r.text(); } catch {}
+  }
+  if (!text) text = JSON.stringify(args?.input || args || {});
+  const prompt = `Extract structured data from this content. Return only JSON matching schema.\n\nCONTENT:\n${text.slice(0, 12000)}`;
+  if (AI_KEY) {
+    const output = await directLLM({ prompt, response_json_schema: schema });
+    return { status: 'success', output };
+  }
+  return { status: 'error', output: {}, error: 'AI extraction not configured' };
+}
+
 const integrations = {
   Core: {
     UploadFile: (args) => upload(args, 'public'),
@@ -311,11 +355,11 @@ const integrations = {
     UploadPrivateFile: (args) => upload(args, 'private'),
     CreateFileSignedUrl: (args) => USE_SUPABASE ? Promise.resolve({ signed_url: args?.file_url || args?.url }) : api('/integrations/core/signed-url', { method: 'POST', body: JSON.stringify(args || {}) }),
     ExtractDataFromUploadedFile: async (args) => {
-      if (USE_SUPABASE && !import.meta.env.VITE_API_BASE_URL) throw authError('AI extraction backend not configured. Set VITE_API_BASE_URL to a cloud API.', 503);
+      if (USE_SUPABASE && !import.meta.env.VITE_API_BASE_URL) return directExtract(args);
       return api('/integrations/core/extract', { method: 'POST', body: JSON.stringify(args || {}) });
     },
     InvokeLLM: async (args) => {
-      if (USE_SUPABASE && !import.meta.env.VITE_API_BASE_URL) throw authError('AI backend not configured. Set VITE_API_BASE_URL to a cloud API.', 503);
+      if (USE_SUPABASE && !import.meta.env.VITE_API_BASE_URL) return directLLM(args);
       return api('/integrations/core/llm', { method: 'POST', body: JSON.stringify(args || {}) });
     },
   },
